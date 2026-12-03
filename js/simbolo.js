@@ -102,7 +102,10 @@
       if (el.hasAttribute('vel')) h.vel = parseFloat(el.getAttribute('vel'));  // velocidade fixa (demonstração)
       el._k = h.k;
       el._f = (el._f + dt * h.vel) % (T * 1000);
-      el._draw(el._f, h.k);
+      // 09/11 (audit do mundo livre): o símbolo global fica na tela com opacidade 0 e redesenhava os fios a cada quadro
+      // (~20% da thread principal durante o jogo). Invisível, o tempo anda mas não desenha.
+      var op = el.style.opacity;   // só o estilo inline (o getComputedStyle a cada quadro custava quase o mesmo que desenhar)
+      if (op === '' || parseFloat(op) > 0.001) el._draw(el._f, h.k);
       el._raf = requestAnimationFrame(tick);
     };
     el._raf = requestAnimationFrame(tick);
